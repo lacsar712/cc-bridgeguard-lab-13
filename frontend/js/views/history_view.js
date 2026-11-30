@@ -1,44 +1,51 @@
 const BGHistoryView = {
   props: ["refreshKey"],
   data() {
-    return { summary: null, rows: [], error: '', note: '', filter: '' };
+    return { timeline: null, error: '', lockAmount: null };
   },
   computed: {
-    filtered() {
-      if (!this.filter) return this.rows;
-      const f = this.filter.toLowerCase();
-      return this.rows.filter(r => JSON.stringify(r).toLowerCase().includes(f));
+    sealRows() {
+      const t = this.timeline || {};
+      return (t.changes || []).filter(c => c.field_name === 'amount_seal' || c.field_name === 'amount_wei');
     },
   },
   template: `
     <section class="panel bridge-panel">
       <header class="panel-head">
         <h2>沿革审计</h2>
-        <p class="hint">跨链桥铸赎守卫 · 沿革审计视图</p>
-        <input class="filter" v-model="filter" placeholder="筛选关键字…" />
+        <p class="hint">跨链桥铸赎守卫 · 沿革审计视图 · 释后锁额与意图册双写联查</p>
       </header>
-      
+
       <details class="help-block">
-        <summary>守卫台说明 · 沿革审计</summary>
-        <p>本页用于观测跨链铸赎守卫台中的沿革审计数据。正式铸造凭证须先封存见证；赎回册回写须已开挑战期锁；原链释放在挑战满期且赎回册入账后方可执行。</p>
-        <p>影子草案路径仅供题面 H3 切口预留，不计入正式账口径。</p>
-        <ul>
-          <li>域：其它垂类行业 / web3 跨链桥资产铸赎</li>
-          <li>写路径互斥：正式拒写 vs 影子升正（须择一）</li>
-          <li>空桩：终局性预言机桥、合规筛查桥返回 501</li>
-        </ul>
+        <summary>守卫口径 · 释后锁额追记</summary>
+        <p>本条只叙释放后仍改锁额：正式锁额栏释后只读，拒写与只读戳对照须入沿革；改额草案单列，不得混入正式锁额。</p>
+        <p>释后锁额与意图册须双写联查：释放完结落只读戳沿革，草案随审计档另记。禁滑杆改数，禁邻线积分夹句。</p>
       </details>
       <p v-if="error" class="err">{{ error }}</p>
-      
-        <h3>审计</h3>
-        <ul class="dense"><li v-for="a in timeline.audits" :key="a.id">{{ a.action }} · {{ a.target }}</li></ul>
-        <h3>沿革</h3>
-        <ul class="dense"><li v-for="c in timeline.changes" :key="c.id">{{ c.entity_type }}#{{ c.entity_id }}</li></ul>
+
+      <h3>释后锁额沿革</h3>
+      <ul class="dense" v-if="sealRows.length">
+        <li v-for="c in sealRows" :key="c.id">
+          {{ c.entity_type }}#{{ c.entity_id }} · {{ c.field_name }} · {{ c.old_value }} → {{ c.new_value }}
+        </li>
+      </ul>
+      <p v-else class="hint">暂无释后锁额沿革</p>
+
+      <h3>审计</h3>
+      <ul class="dense"><li v-for="a in (timeline ? timeline.audits : [])" :key="a.id">{{ a.action }} · {{ a.target }}</li></ul>
+      <h3>沿革</h3>
+      <ul class="dense"><li v-for="c in (timeline ? timeline.changes : [])" :key="c.id">{{ c.entity_type }}#{{ c.entity_id }}</li></ul>
     </section>
   `,
-      data() { return { timeline: null, error: '' }; },
-      async mounted() { await this.load(); },
-      methods: {
-        async load() { this.timeline = await BridgeAPI.timeline(); },
-      },
+  async mounted() { await this.load(); },
+  watch: { refreshKey() { this.load(); } },
+  methods: {
+    async load() {
+      try {
+        this.timeline = await BridgeAPI.timeline();
+        this.error = '';
+      } catch (e) { this.error = e.message; }
+    },
+  },
 };
+

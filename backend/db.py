@@ -134,6 +134,30 @@ CREATE TABLE IF NOT EXISTS release_orders(
   tx_ref TEXT NOT NULL DEFAULT '',
   note TEXT NOT NULL DEFAULT ''
 );
+CREATE TABLE IF NOT EXISTS release_amount_seals(
+  id INTEGER PRIMARY KEY,
+  seal_code TEXT UNIQUE NOT NULL,
+  intent_id INTEGER NOT NULL UNIQUE REFERENCES lock_intents(id),
+  release_order_id INTEGER NOT NULL REFERENCES release_orders(id),
+  sealed_amount_wei TEXT NOT NULL,
+  read_only INTEGER NOT NULL DEFAULT 1,
+  created_at REAL NOT NULL,
+  actor TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS amount_change_drafts(
+  id INTEGER PRIMARY KEY,
+  draft_code TEXT UNIQUE NOT NULL,
+  intent_id INTEGER NOT NULL REFERENCES lock_intents(id),
+  old_amount_wei TEXT NOT NULL,
+  new_amount_wei TEXT NOT NULL,
+  status TEXT NOT NULL,
+  reason TEXT NOT NULL DEFAULT '',
+  created_by TEXT NOT NULL,
+  created_at REAL NOT NULL,
+  promoted_at REAL,
+  promoted_by TEXT,
+  release_seal_code TEXT NOT NULL DEFAULT ''
+);
 CREATE TABLE IF NOT EXISTS audit_logs(
   id INTEGER PRIMARY KEY,
   code TEXT UNIQUE NOT NULL,

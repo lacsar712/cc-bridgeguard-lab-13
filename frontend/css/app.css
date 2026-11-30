@@ -433,6 +433,67 @@ a { color: var(--teal); }
   font-weight: 600;
 }
 
+/* ——— 释后锁额只读戳 ——— */
+.stamp-readonly {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: 0.4rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(15, 118, 110, 0.1);
+  border: 1px solid rgba(15, 118, 110, 0.28);
+  color: var(--teal-deep);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: default;
+  user-select: none;
+}
+.stamp-ok {
+  color: var(--ok);
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+.stamp-bad {
+  color: var(--bad);
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+.draft-chip {
+  display: inline-block;
+  padding: 0.12rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(180, 83, 9, 0.1);
+  border: 1px solid rgba(180, 83, 9, 0.3);
+  color: var(--warn);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.draft-box {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px dashed rgba(180, 83, 9, 0.45);
+  border-radius: 10px;
+  background: rgba(180, 83, 9, 0.04);
+}
+.draft-box h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+  color: var(--warn);
+}
+.draft-box input {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin: 0.35rem 0;
+}
+.draft-box button {
+  margin: 0.35rem 0.4rem 0 0;
+}
+ul.dense { margin: 0.4rem 0 0.9rem; padding-left: 1.1rem; }
+ul.dense li { font-size: 0.84rem; line-height: 1.6; color: var(--ink-soft); }
+
 @media (max-width: 960px) {
   .shell.logged { grid-template-columns: 1fr; }
   .side {
